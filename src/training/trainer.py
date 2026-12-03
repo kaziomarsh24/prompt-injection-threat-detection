@@ -306,6 +306,9 @@ class Trainer:
             model.train()
             running, n_batches = 0.0, 0
             optimizer.zero_grad(set_to_none=True)
+            total_batches = len(loader)
+            log_interval = max(1, total_batches // 20)
+            print(f"[Epoch {epoch + 1}/{cfg.epochs}] Starting ({total_batches} batches) on {self.device} ({cfg.precision})...", flush=True)
             for batch_idx, (enc, labels) in enumerate(loader):
                 enc = enc.to(self.device)
                 labels = labels.to(self.device)
@@ -320,6 +323,12 @@ class Trainer:
                     loss.backward()
                 running += float(loss.item()) * cfg.grad_accum
                 n_batches += 1
+                if (batch_idx + 1) % log_interval == 0 or (batch_idx + 1) == total_batches:
+                    pct = 100.0 * (batch_idx + 1) / max(1, total_batches)
+                    print(
+                        f"  Epoch {epoch + 1}/{cfg.epochs} | {pct:5.1f}% ({batch_idx + 1}/{total_batches}) | loss={running / n_batches:.4f} | elapsed={time.time() - t0:.0f}s",
+                        flush=True,
+                    )
                 if (batch_idx + 1) % cfg.grad_accum == 0 or (batch_idx + 1) == len(loader):
                     if scaler is not None:
                         scaler.unscale_(optimizer)
@@ -337,6 +346,10 @@ class Trainer:
                     if cfg.max_steps and global_step >= cfg.max_steps:
                         break
             val = self.evaluate(val_texts, val_labels)
+            print(
+                f"[Epoch {epoch + 1}/{cfg.epochs} DONE] val_acc={val.get('accuracy', 0.0):.4f} val_f1={val.get('f1_macro', 0.0):.4f} elapsed={time.time() - t0:.0f}s",
+                flush=True,
+            )
             metric = val.get(cfg.early_stopping_metric)
             record = {
                 "type": "epoch",

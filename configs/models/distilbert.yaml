@@ -10,11 +10,11 @@ model:
   access_note: ungated
 training:
   learning_rate: 5.0e-05
-  batch_size: 32
+  batch_size: 64
   grad_accum: 1
-  epochs: 4
+  epochs: 3
   max_length: 256
-  precision: fp32
+  precision: fp16
   warmup_ratio: 0.06
   weight_decay: 0.01
   scheduler: linear
