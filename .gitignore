@@ -20,8 +20,6 @@ wheels/
 *.egg
 
 # Environment / secrets
-.env
-.env.*
 kaggle.json
 
 # Model weights
@@ -61,3 +59,5 @@ env/
 
 # Local planning artifacts
 project-plan/
+config.bat
+node_modules
